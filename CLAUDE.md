@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Layout
+
+pnpm workspace (`apps/*`) with two independent apps:
+
+- `apps/api` — NestJS 12 API (ESM, Vitest, oxlint type-aware). Has its own [CLAUDE.md](apps/api/CLAUDE.md) → [AGENTS.md](apps/api/AGENTS.md) with NestJS/Observe guidance; read it before API work.
+- `apps/web` — React 19 + Vite 8 + TypeScript SPA (oxlint). Currently the Vite starter.
+
+## Commands
+
+Run from the repo root (scripts proxy via `pnpm --filter`):
+
+```bash
+pnpm install
+pnpm api:dev          # nest start --watch (PORT, default 3000)
+pnpm web:dev          # vite dev server
+pnpm build            # build all apps (api: nest build; web: tsc -b && vite build)
+pnpm lint             # oxlint in both apps
+pnpm api:test         # unit tests (vitest run, *.spec.ts beside the code)
+pnpm api:test:e2e     # e2e tests (test/*.e2e-spec.ts, separate vitest config)
+```
+
+Single API test (from `apps/api`):
+
+```bash
+pnpm vitest run src/app.controller.spec.ts
+pnpm vitest run -t "test name"
+pnpm test:e2e -- test/app.e2e-spec.ts
+```
+
+The web app has no test runner configured.
+
+## Frontend (`apps/web`) conventions
+
+- Atomic design: organize components as atoms → molecules → organisms → templates → pages.
+- Styling with Tailwind CSS (not yet installed; add it before using utility classes).
+- Every component must have a test covering its essential usage. No test runner is configured yet; set one up (Vitest + Testing Library) with the first component.
+
+## Backend (`apps/api`) REST conventions
+
+Follow REST principles strictly:
+
+- Resource-oriented, plural-noun URIs (`/users/:id`); no verbs in paths.
+- Correct HTTP methods and semantics: GET safe/idempotent, PUT/DELETE idempotent, POST creates (`201` + `Location`), PATCH partial update.
+- Accurate status codes (`200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`, `422`); never `200` for errors.
+- Stateless requests; support pagination, filtering and sorting via query params on collections.
+- Consistent JSON representations and error body shape; proper content negotiation (`Content-Type`/`Accept`).
+- Version the API (e.g. `/v1`) and keep it cacheable where applicable (`ETag`/`Cache-Control`).
+
+## Git
+
+Both apps use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, optionally scoped, e.g. `feat(api): ...`).
+
+## API conventions that differ from typical Nest
+
+- ESM project: relative imports must end in `.js` (e.g. `./app.service.js`); no `__dirname` (use `import.meta.dirname`).
+- Tests use Vitest (`vi.fn()`, not `jest.fn()`); unit specs `**/*.spec.ts`, e2e `**/*.e2e-spec.ts`.
+- `src/app.module.ts` wires `ObserveModule` (NestJS Observe telemetry) from `OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET`; no telemetry is sent until those are set in `.env` (written by `npx @nestjs/observe link` — never write keys yourself).
+- Prefer first-party `@nestjs/*` packages over third-party libs (list in AGENTS.md).
