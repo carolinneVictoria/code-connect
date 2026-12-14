@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 pnpm workspace (`apps/*`) with two independent apps:
 
-- `apps/api` — NestJS 12 API (ESM, Vitest, oxlint type-aware). Has its own [CLAUDE.md](apps/api/CLAUDE.md) → [AGENTS.md](apps/api/AGENTS.md) with NestJS/Observe guidance; read it before API work.
+- `apps/api` — NestJS 12 API (ESM, Vitest, oxlint type-aware, in-memory users, JWT auth, Swagger). Has its own [CLAUDE.md](apps/api/CLAUDE.md) → [AGENTS.md](apps/api/AGENTS.md) with NestJS/Observe guidance; read it before API work.
 - `apps/web` — React 19 + Vite 8 + TypeScript SPA (oxlint). Currently the Vite starter.
 
 ## Commands
@@ -60,3 +60,12 @@ Both apps use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refacto
 - Tests use Vitest (`vi.fn()`, not `jest.fn()`); unit specs `**/*.spec.ts`, e2e `**/*.e2e-spec.ts`.
 - `src/app.module.ts` wires `ObserveModule` (NestJS Observe telemetry) from `OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET`; no telemetry is sent until those are set in `.env` (written by `npx @nestjs/observe link` — never write keys yourself).
 - Prefer first-party `@nestjs/*` packages over third-party libs (list in AGENTS.md).
+
+## API structure and auth
+
+- Modules: `src/users` (register, `GET /v1/users/me`, in-memory `UsersRepository`) and `src/auth` (`POST /v1/auth/tokens`, `CredentialsService`, `JwtAuth` bearer provider). Persistence is an in-memory array (lost on restart) with no ORM; `allowInMemoryStorage: true` is set in `app.module.ts` for that reason.
+- Auth uses `@nestjs/authentication` (not `@nestjs/jwt`): the guard is global, so every route needs a bearer token unless marked `@Public()`. Use `@CurrentUser()` for the logged-in user. Access token only (`refreshToken: false`); passwords hashed by `PasswordHasher` (scrypt).
+- Global setup lives in `src/app.setup.ts` (`/v1` prefix, `ValidationPipe` with whitelist) and is shared by `main.ts` and the e2e tests; call `configureApp(app)` when building a test app.
+- Validation uses class-validator DTOs; document every DTO field with `@ApiProperty` and every handler with `@Api*Response` so Swagger stays accurate. Swagger UI is at `/docs` (not mounted when `NODE_ENV=production`); put `@ApiBearerAuth()` only on protected handlers.
+- Env (copy `apps/api/.env.example` to `.env`): `JWT_SECRET` is required (>= 32 bytes, app won't start without it), plus `JWT_ISSUER`, `JWT_AUDIENCE`, `PASSWORD_LOG_N` (scrypt cost; tests use 10). Never commit real secrets; use mock data in tests.
+- e2e specs set `process.env.JWT_SECRET` before dynamically importing `AppModule` (it is read at module load).
