@@ -1,11 +1,29 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../../../contexts/useAuth'
+import { getApiErrorMessage } from '../../../services/api'
 import { Icon } from '../../atoms/Icon'
 import { FooterCta } from '../../molecules/FooterCta'
 import { AuthBanner } from '../../organisms/AuthBanner'
-import { SignUpForm } from '../../organisms/SignUpForm'
+import { SignUpForm, type SignUpPayload } from '../../organisms/SignUpForm'
 import { SocialLogin } from '../../organisms/SocialLogin'
 import { AuthLayout } from '../../templates/AuthLayout'
 
 export function SignUpPage() {
+  const { register } = useAuth()
+  const navigate = useNavigate()
+  const [error, setError] = useState<string>()
+
+  async function handleSubmit(payload: SignUpPayload) {
+    setError(undefined)
+    try {
+      await register(payload)
+      navigate('/', { replace: true })
+    } catch (err) {
+      setError(getApiErrorMessage(err))
+    }
+  }
+
   return (
     <AuthLayout
       banner={
@@ -21,8 +39,7 @@ export function SignUpPage() {
         <FooterCta layout="inline" text="Já tem conta?" linkLabel="Faça seu login!" to="/login" icon={<Icon name="login" />} />
       }
     >
-      {/* TODO: integrar com a API de cadastro */}
-      <SignUpForm onSubmit={() => {}} />
+      <SignUpForm onSubmit={handleSubmit} error={error} />
       <SocialLogin onSelect={() => {}} />
     </AuthLayout>
   )

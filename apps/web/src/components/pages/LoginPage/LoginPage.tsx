@@ -1,11 +1,29 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../../../contexts/useAuth'
+import { getApiErrorMessage } from '../../../services/api'
 import { Icon } from '../../atoms/Icon'
 import { FooterCta } from '../../molecules/FooterCta'
 import { AuthBanner } from '../../organisms/AuthBanner'
-import { LoginForm } from '../../organisms/LoginForm'
+import { LoginForm, type LoginPayload } from '../../organisms/LoginForm'
 import { SocialLogin } from '../../organisms/SocialLogin'
 import { AuthLayout } from '../../templates/AuthLayout'
 
 export function LoginPage() {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const [error, setError] = useState<string>()
+
+  async function handleSubmit(payload: LoginPayload) {
+    setError(undefined)
+    try {
+      await login(payload)
+      navigate('/', { replace: true })
+    } catch (err) {
+      setError(getApiErrorMessage(err))
+    }
+  }
+
   return (
     <AuthLayout
       banner={<AuthBanner src="/loginPageBanner.png" alt="Pessoa programando em um ambiente tecnológico" />}
@@ -15,8 +33,7 @@ export function LoginPage() {
         <FooterCta text="Ainda não tem conta?" linkLabel="Crie seu cadastro!" to="/cadastro" icon={<Icon name="assignment" />} />
       }
     >
-      {/* TODO: integrar com a API de autenticação */}
-      <LoginForm onSubmit={() => {}} />
+      <LoginForm onSubmit={handleSubmit} error={error} />
       <SocialLogin onSelect={() => {}} />
     </AuthLayout>
   )

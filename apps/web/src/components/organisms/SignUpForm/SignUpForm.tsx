@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Alert } from '../../atoms/Alert'
 import { Button } from '../../atoms/Button'
 import { Checkbox } from '../../atoms/Checkbox'
 import { Icon } from '../../atoms/Icon'
@@ -12,22 +13,29 @@ export type SignUpPayload = {
 }
 
 type SignUpFormProps = {
-  onSubmit: (payload: SignUpPayload) => void
+  onSubmit: (payload: SignUpPayload) => void | Promise<void>
+  error?: string
 }
 
-export function SignUpForm({ onSubmit }: SignUpFormProps) {
+export function SignUpForm({ onSubmit, error }: SignUpFormProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    onSubmit({ name, email, password, remember })
+    setSubmitting(true)
+    try {
+      await onSubmit({ name, email, password, remember })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+    <form onSubmit={handleSubmit} aria-busy={submitting} className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <FormField
           label="Nome"
@@ -55,14 +63,17 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
             type="password"
             placeholder="******"
             autoComplete="new-password"
+            minLength={8}
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
           <Checkbox label="Lembrar-me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
         </div>
+        {error && <Alert>{error}</Alert>}
       </div>
-      <Button type="submit" icon={<Icon name="arrow_forward" className="text-lg!" />}>
+      <Button type="submit" disabled={submitting} icon={<Icon name="arrow_forward" className="text-lg!" />}>
         Cadastrar
       </Button>
     </form>
