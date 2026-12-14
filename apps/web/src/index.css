@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Paleta do projeto (Figma CodeConnect) */
+  --color-graphite: #00090e; /* Grafite */
+  --color-charcoal: #171d1f; /* Cinza Escuro */
+  --color-petroleum: #132e35; /* Verde petróleo */
+  --color-mint: #81fe88; /* Verde destaque */
+  --color-steel: #888888; /* Cinza médio */
+  --color-offwhite: #e1e1e1; /* Offwhite */
+  --color-silver: #bcbcbc;
+
+  /* Tokens semânticos usados pelos componentes */
+  --color-surface: var(--color-graphite);
+  --color-card: var(--color-charcoal);
+  --color-primary: var(--color-mint);
+  --color-on-primary: var(--color-petroleum);
+  --color-input: var(--color-steel);
+  --color-on-input: var(--color-charcoal);
+  --color-text: var(--color-offwhite);
+  --color-muted: var(--color-silver);
+
+  --font-sans: 'Prompt', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
