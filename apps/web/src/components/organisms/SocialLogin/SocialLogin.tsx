@@ -14,7 +14,7 @@ type SocialLoginProps = {
 
 export function SocialLogin({ onSelect }: SocialLoginProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <Divider label="ou entre com outras contas" />
       <div className="flex justify-center gap-6">
         {providers.map((p) => (

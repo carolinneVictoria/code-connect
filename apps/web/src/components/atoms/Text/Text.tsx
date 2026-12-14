@@ -6,8 +6,8 @@ type TextProps = {
 }
 
 const styles = {
-  body: 'text-base text-text',
-  muted: 'text-base text-muted',
+  body: 'text-lg text-text',
+  muted: 'text-lg text-muted',
   small: 'text-sm text-muted',
 } as const
 

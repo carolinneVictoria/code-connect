@@ -7,12 +7,19 @@ type FooterCtaProps = {
   linkLabel: string
   to: string
   icon?: ReactNode
+  /** stacked: texto acima do link, centralizado (login). inline: lado a lado (cadastro). */
+  layout?: 'stacked' | 'inline'
 }
 
-export function FooterCta({ text, linkLabel, to, icon }: FooterCtaProps) {
+const layouts = {
+  stacked: 'flex flex-col items-center gap-2',
+  inline: 'flex items-center gap-2',
+} as const
+
+export function FooterCta({ text, linkLabel, to, icon, layout = 'stacked' }: FooterCtaProps) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Text variant="muted">{text}</Text>
+    <div className={layouts[layout]}>
+      <Text>{text}</Text>
       <Link to={to} variant="primary" icon={icon}>
         {linkLabel}
       </Link>

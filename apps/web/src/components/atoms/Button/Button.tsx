@@ -6,7 +6,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const variants = {
-  primary: 'bg-primary text-surface hover:brightness-95',
+  primary: 'bg-primary text-on-primary hover:brightness-95',
 } as const
 
 export function Button({
@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-base font-semibold ${variants[variant]} ${className}`}
+      className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-lg font-semibold ${variants[variant]} ${className}`}
       {...props}
     >
       {children}

@@ -8,12 +8,12 @@ type LinkProps = RouterLinkProps & {
 
 const variants = {
   underline: 'text-sm text-text underline',
-  primary: 'text-base text-primary',
+  primary: 'text-lg text-primary',
 } as const
 
 export function Link({ variant = 'underline', icon, children, className = '', ...props }: LinkProps) {
   return (
-    <RouterLink className={`inline-flex items-center gap-2 ${variants[variant]} ${className}`} {...props}>
+    <RouterLink className={`inline-flex items-center gap-3 ${variants[variant]} ${className}`} {...props}>
       {children}
       {icon}
     </RouterLink>
