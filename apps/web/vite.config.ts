@@ -6,6 +6,9 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: { '/v1': 'http://localhost:3000' },
+  },
   test: {
     environment: 'jsdom',
     globals: true,
