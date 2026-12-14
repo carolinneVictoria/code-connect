@@ -1,3 +1,4 @@
+import { HomePage } from '../../components/pages/HomePage'
 import { LoginPage } from '../../components/pages/LoginPage'
 import { SignUpPage } from '../../components/pages/SignUpPage'
 import { renderWithRouter } from '../renderWithRouter'
@@ -11,6 +12,11 @@ describe('a11y (WCAG 2.x AA) — páginas', () => {
 
   it('SignUpPage não tem violações', async () => {
     const { container } = renderWithRouter(<SignUpPage />)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('HomePage não tem violações', async () => {
+    const { container } = renderWithRouter(<HomePage />)
     expect(await axe(container)).toHaveNoViolations()
   })
 })
