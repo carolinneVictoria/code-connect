@@ -9,9 +9,9 @@ export function SocialLoginButton({ label, iconSrc, onClick }: SocialLoginButton
     <button
       type="button"
       onClick={onClick}
-      className="flex cursor-pointer flex-col items-center gap-1 text-sm text-text"
+      className="flex cursor-pointer flex-col items-center gap-1 text-xs text-text"
     >
-      <img src={iconSrc} alt="" className="size-8" />
+      <img src={iconSrc} alt="" />
       {label}
     </button>
   )

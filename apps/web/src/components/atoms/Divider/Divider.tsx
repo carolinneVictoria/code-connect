@@ -1,12 +1,12 @@
 type DividerProps = { label?: string }
 
 export function Divider({ label }: DividerProps) {
-  if (!label) return <hr className="border-muted/50" />
+  if (!label) return <hr className="border-text" />
   return (
-    <div role="separator" className="flex items-center gap-4 text-sm text-muted">
-      <span className="h-px flex-1 bg-muted/50" />
+    <div role="separator" className="flex items-center gap-4 text-sm text-text">
+      <span className="h-px flex-1 bg-text" />
       <span>{label}</span>
-      <span className="h-px flex-1 bg-muted/50" />
+      <span className="h-px flex-1 bg-text" />
     </div>
   )
 }

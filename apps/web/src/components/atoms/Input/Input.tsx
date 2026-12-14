@@ -5,7 +5,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputE
 export function Input({ className = '', ...props }: InputProps) {
   return (
     <input
-      className={`w-full rounded-md bg-input px-4 py-2 text-sm text-surface placeholder:text-surface/70 focus:outline-2 focus:outline-primary ${className}`}
+      className={`w-full rounded bg-input px-4 py-2 text-sm text-on-input placeholder:text-on-input focus:outline-2 focus:outline-primary ${className}`}
       {...props}
     />
   )
