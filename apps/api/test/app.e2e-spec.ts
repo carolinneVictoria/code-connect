@@ -3,8 +3,10 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { configureApp } from '../src/app.setup.js';
+import { TEST_DATABASE_URL } from './db.js';
 
 process.env.JWT_SECRET = 'x'.repeat(48); // chave fictícia de teste
+process.env.DATABASE_URL = TEST_DATABASE_URL;
 
 const { AppModule } = await import('../src/app.module.js');
 
