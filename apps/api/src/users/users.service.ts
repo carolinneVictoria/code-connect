@@ -12,7 +12,7 @@ export class UsersService {
   ) {}
 
   async register({ name, email, password }: CreateUserDto): Promise<User> {
-    if (this.users.findByEmail(email)) {
+    if (await this.users.findByEmail(email)) {
       throw new ConflictException('Email already registered');
     }
     const passwordHash = await this.passwordHasher.hash(password);

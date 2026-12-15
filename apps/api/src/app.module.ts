@@ -5,6 +5,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { DatabaseModule } from './database/database.module.js';
 import { UsersModule } from './users/users.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -24,10 +25,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         },
         refreshToken: false,
         password: { logN: Number(config.get('PASSWORD_LOG_N', 17)) },
-        // Usuários ficam em memória por enquanto; trocar ao adotar um banco.
+        // Usuários estão no Postgres; os stores internos do auth (sessões etc.) seguem em memória.
         allowInMemoryStorage: true,
       }),
     }),
+    DatabaseModule,
     UsersModule,
     AuthModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error

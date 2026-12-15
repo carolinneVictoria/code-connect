@@ -1,16 +1,16 @@
 import { PasswordHasher } from '@nestjs/authentication';
-import { UsersRepository } from '../users/users.repository.js';
+import { FakeUsersRepository } from '../users/fake-users.repository.js';
 import { CredentialsService } from './credentials.service.js';
 
 describe('CredentialsService', () => {
   const hasher = new PasswordHasher({ logN: 10 });
-  let repo: UsersRepository;
+  let repo: FakeUsersRepository;
   let service: CredentialsService;
 
   beforeEach(async () => {
-    repo = new UsersRepository();
-    repo.create({ name: 'Maria', email: 'maria@example.com', passwordHash: await hasher.hash('senha-mock-1') });
-    service = new CredentialsService(repo, hasher);
+    repo = new FakeUsersRepository();
+    await repo.create({ name: 'Maria', email: 'maria@example.com', passwordHash: await hasher.hash('senha-mock-1') });
+    service = new CredentialsService(repo as never, hasher);
   });
 
   it('retorna o usuário com credenciais válidas', async () => {
