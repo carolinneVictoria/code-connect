@@ -41,6 +41,9 @@ The web app has no test runner configured.
 
 - Atomic design: organize components as atoms → molecules → organisms → templates → pages.
 - Styling with Tailwind CSS (not yet installed; add it before using utility classes).
+- Colors: never hardcode hex values or use arbitrary color classes (`bg-[#...]`). Use only the theme tokens declared in `src/index.css` (`@theme`): the palette (`graphite`, `charcoal`, `petroleum`, `mint`, `steel`, `offwhite`, `silver`) holds the only hex values, and components use the semantic tokens that alias it (`surface`, `card`, `primary`, `on-primary`, `input`, `on-input`, `text`, `muted`). New colors go into the palette first, then get a semantic alias if needed.
+- Font sizes: use Tailwind's default scale (`text-xs`, `text-sm`, `text-lg`, `text-2xl`, `text-3xl`...) picking the closest size to the Figma value; do not create custom size tokens or arbitrary sizes (`text-[15px]`). Figma → Tailwind: 12.5 → `xs`, 15 → `sm`, 18 → `lg`, 22 → `2xl`, 31 → `3xl`.
+- Accessibility: target WCAG 2.x level AA. Run `pnpm --filter web test:a11y` (axe in jsdom, `src/test/a11y/`) and `pnpm --filter web test:a11y:e2e` (axe in Chrome, includes color contrast); new components/pages must be added to these suites.
 - Every component must have a test covering its essential usage. No test runner is configured yet; set one up (Vitest + Testing Library) with the first component.
 
 ## Backend (`apps/api`) REST conventions
