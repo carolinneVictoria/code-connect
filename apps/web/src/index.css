@@ -9,6 +9,7 @@
   --color-steel: #888888; /* Cinza médio */
   --color-offwhite: #e1e1e1; /* Offwhite */
   --color-silver: #bcbcbc;
+  --color-salmon: #ff8a8a; /* Erro (contraste AA sobre grafite/charcoal) */
 
   /* Tokens semânticos usados pelos componentes */
   --color-surface: var(--color-graphite);
@@ -19,6 +20,7 @@
   --color-on-input: var(--color-charcoal);
   --color-text: var(--color-offwhite);
   --color-muted: var(--color-silver);
+  --color-danger: var(--color-salmon);
 
   --font-sans: 'Prompt', system-ui, sans-serif;
 }
