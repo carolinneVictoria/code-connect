@@ -13,7 +13,7 @@ export class JwtAuth extends JwtBearerProvider<User> {
     registry.registerProvider(this, { order: 0 });
   }
 
-  protected validate({ sub }: JwtClaims): User | null {
+  protected validate({ sub }: JwtClaims): Promise<User | null> | null {
     return sub ? this.users.findById(sub) : null;
   }
 }

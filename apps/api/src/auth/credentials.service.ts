@@ -11,12 +11,12 @@ export class CredentialsService {
   ) {}
 
   async verify(email: string, password: string): Promise<User | null> {
-    const found = this.users.findCredentials(email);
+    const found = await this.users.findCredentials(email);
     // Sem conta, verifica contra hash dummy (PasswordHasher) para não vazar existência por timing.
     const ok = await this.passwordHasher.verify(password, found?.passwordHash);
     if (!found || !ok) return null;
     if (this.passwordHasher.needsRehash(found.passwordHash)) {
-      this.users.updatePasswordHash(found.user.id, await this.passwordHasher.hash(password));
+      await this.users.updatePasswordHash(found.user.id, await this.passwordHasher.hash(password));
     }
     return found.user;
   }

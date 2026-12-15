@@ -1,47 +1,66 @@
-import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
-import type { User, UserRecord } from './entities/user.entity.js';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { eq, sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import * as schema from '../database/schema.js';
+import { users } from '../database/schema.js';
+import type { User } from './entities/user.entity.js';
 
-const toUser = ({ passwordHash: _hash, ...user }: UserRecord): User => user;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UNIQUE_VIOLATION = '23505';
+
+const toUser = ({ passwordHash: _hash, ...user }: schema.UserRow): User => user;
+
+const hasPgCode = (err: unknown, code: string): boolean => {
+  for (let e: unknown = err; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    if ((e as { code?: unknown }).code === code) return true;
+  }
+  return false;
+};
 
 @Injectable()
 export class UsersRepository {
-  private readonly records: UserRecord[] = [];
+  constructor(@InjectDrizzle() private readonly db: NodePgDatabase<typeof schema>) {}
 
-  findByEmail(email: string): User | null {
-    const found = this.byEmail(email);
+  async findByEmail(email: string): Promise<User | null> {
+    const found = await this.byEmail(email);
     return found ? toUser(found) : null;
   }
 
-  findCredentials(email: string): { user: User; passwordHash: string } | null {
-    const found = this.byEmail(email);
+  async findCredentials(email: string): Promise<{ user: User; passwordHash: string } | null> {
+    const found = await this.byEmail(email);
     return found ? { user: toUser(found), passwordHash: found.passwordHash } : null;
   }
 
-  findById(id: string): User | null {
-    const found = this.records.find((r) => r.id === id);
+  async findById(id: string): Promise<User | null> {
+    if (!UUID_RE.test(id)) return null;
+    const [found] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     return found ? toUser(found) : null;
   }
 
-  create(data: { name: string; email: string; passwordHash: string }): User {
-    const record: UserRecord = {
-      id: randomUUID(),
-      name: data.name,
-      email: data.email.toLowerCase(),
-      passwordHash: data.passwordHash,
-      createdAt: new Date(),
-    };
-    this.records.push(record);
-    return toUser(record);
+  async create(data: { name: string; email: string; passwordHash: string }): Promise<User> {
+    try {
+      const [row] = await this.db
+        .insert(users)
+        .values({ name: data.name, email: data.email.toLowerCase(), passwordHash: data.passwordHash })
+        .returning();
+      return toUser(row!);
+    } catch (err) {
+      if (hasPgCode(err, UNIQUE_VIOLATION)) throw new ConflictException('Email already registered');
+      throw err;
+    }
   }
 
-  updatePasswordHash(id: string, passwordHash: string): void {
-    const found = this.records.find((r) => r.id === id);
-    if (found) found.passwordHash = passwordHash;
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
   }
 
-  private byEmail(email: string): UserRecord | undefined {
-    const normalized = email.toLowerCase();
-    return this.records.find((r) => r.email === normalized);
+  private async byEmail(email: string): Promise<schema.UserRow | undefined> {
+    const [found] = await this.db
+      .select()
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email.toLowerCase()))
+      .limit(1);
+    return found;
   }
 }
