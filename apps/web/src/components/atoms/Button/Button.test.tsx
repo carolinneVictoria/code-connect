@@ -14,4 +14,15 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledOnce()
     expect(screen.getByTestId('icon')).toBeInTheDocument()
   })
+
+  it('supports the outline variant and content-width', () => {
+    render(
+      <Button variant="outline" fullWidth={false}>
+        Descartar
+      </Button>,
+    )
+    const button = screen.getByRole('button', { name: 'Descartar' })
+    expect(button).toHaveClass('border-primary')
+    expect(button).not.toHaveClass('w-full')
+  })
 })

@@ -1,0 +1,1 @@
+export { ThumbnailPlaceholder } from './ThumbnailPlaceholder'
