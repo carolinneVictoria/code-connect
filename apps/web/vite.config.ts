@@ -7,7 +7,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    proxy: { '/v1': 'http://localhost:3000' },
+    proxy: { '/v1': 'http://localhost:3000', '/uploads': 'http://localhost:3000' },
   },
   test: {
     environment: 'jsdom',

@@ -21,8 +21,14 @@
   --color-text: var(--color-offwhite);
   --color-muted: var(--color-silver);
   --color-danger: var(--color-salmon);
+  --color-subtle: var(--color-steel); /* ícones, contadores e navegação inativa */
+  --color-chip: var(--color-silver); /* fundo das tags */
+  --color-on-chip: var(--color-charcoal);
+  --color-panel: var(--color-steel); /* moldura da thumbnail e painel de comentários */
+  --color-on-panel: var(--color-charcoal);
 
   --font-sans: 'Prompt', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
 }
 
 body {

@@ -4,12 +4,22 @@ import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import * as schema from '../database/schema.js';
 import { users } from '../database/schema.js';
+import { slugifyUsername } from './username.js';
 import type { User } from './entities/user.entity.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UNIQUE_VIOLATION = '23505';
 
 const toUser = ({ passwordHash: _hash, ...user }: schema.UserRow): User => user;
+
+const MAX_USERNAME_ATTEMPTS = 20;
+
+const violatesConstraint = (err: unknown, constraint: string): boolean => {
+  for (let e: unknown = err; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    if ((e as { constraint?: unknown }).constraint === constraint) return true;
+  }
+  return false;
+};
 
 const hasPgCode = (err: unknown, code: string): boolean => {
   for (let e: unknown = err; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
@@ -39,16 +49,27 @@ export class UsersRepository {
   }
 
   async create(data: { name: string; email: string; passwordHash: string }): Promise<User> {
-    try {
-      const [row] = await this.db
-        .insert(users)
-        .values({ name: data.name, email: data.email.toLowerCase(), passwordHash: data.passwordHash })
-        .returning();
-      return toUser(row!);
-    } catch (err) {
-      if (hasPgCode(err, UNIQUE_VIOLATION)) throw new ConflictException('Email already registered');
-      throw err;
+    for (let attempt = 0; attempt < MAX_USERNAME_ATTEMPTS; attempt++) {
+      try {
+        const [row] = await this.db
+          .insert(users)
+          .values({
+            name: data.name,
+            username: slugifyUsername(data.name, attempt),
+            email: data.email.toLowerCase(),
+            passwordHash: data.passwordHash,
+          })
+          .returning();
+        return toUser(row!);
+      } catch (err) {
+        if (!hasPgCode(err, UNIQUE_VIOLATION)) throw err;
+        if (!violatesConstraint(err, 'users_username_lower_unique')) {
+          throw new ConflictException('Email already registered');
+        }
+        // colisão de username: tenta de novo com sufixo numérico
+      }
     }
+    throw new ConflictException('Could not allocate a username');
   }
 
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {

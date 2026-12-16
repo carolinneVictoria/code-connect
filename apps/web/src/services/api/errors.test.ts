@@ -29,3 +29,10 @@ describe('getApiErrorMessage', () => {
     expect(getApiErrorMessage(new Error('x'))).toBe('Algo deu errado. Tente novamente mais tarde.')
   })
 })
+
+describe('getApiErrorMessage overrides', () => {
+  it('prefers the override for the status', () => {
+    expect(getApiErrorMessage(httpError(401), { 401: 'Sua sessão expirou.' })).toBe('Sua sessão expirou.')
+    expect(getApiErrorMessage(httpError(409), { 401: 'x' })).toBe('Este email já está cadastrado.')
+  })
+})

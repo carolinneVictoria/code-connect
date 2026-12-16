@@ -12,10 +12,43 @@ import { LoginForm } from '../../components/organisms/LoginForm'
 import { SignUpForm } from '../../components/organisms/SignUpForm'
 import { SocialLogin } from '../../components/organisms/SocialLogin'
 import { AuthLayout } from '../../components/templates/AuthLayout'
+import { Avatar } from '../../components/atoms/Avatar'
+import { CodeBlock } from '../../components/atoms/CodeBlock'
+import { Tag } from '../../components/atoms/Tag'
+import { Textarea } from '../../components/atoms/Textarea'
+import { ThumbnailPlaceholder } from '../../components/atoms/ThumbnailPlaceholder'
+import { CommentForm } from '../../components/molecules/CommentForm'
+import { ImageUpload } from '../../components/molecules/ImageUpload'
+import { NavItem } from '../../components/molecules/NavItem'
+import { PostStat } from '../../components/molecules/PostStat'
+import { PostThumbnail } from '../../components/molecules/PostThumbnail'
+import { SearchBox } from '../../components/molecules/SearchBox'
+import { TagInput } from '../../components/molecules/TagInput'
+import { UserBadge } from '../../components/molecules/UserBadge'
+import { FeedFilters } from '../../components/organisms/FeedFilters'
+import { FeedTabs } from '../../components/organisms/FeedTabs'
+import { PostActions } from '../../components/organisms/PostActions'
+import { PostCard } from '../../components/organisms/PostCard'
+import { PostForm } from '../../components/organisms/PostForm'
+import { PostGrid } from '../../components/organisms/PostGrid'
+import { SideMenu } from '../../components/organisms/SideMenu'
 import { renderWithRouter } from '../renderWithRouter'
 import { axe } from '../axe'
 
 const noop = () => {}
+
+const post = {
+  id: 'p1',
+  title: 'React do zero ao herói',
+  body: 'Um passo a passo de componentes e hooks.',
+  tags: ['react', 'front-end'],
+  thumbnailUrl: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  author: { id: 'u1', username: 'julio', name: 'Júlio Andrade' },
+  likesCount: 12,
+  commentsCount: 3,
+  likedByMe: false,
+}
 
 const cases: [string, () => React.ReactElement][] = [
   ['Button', () => <Button>Entrar</Button>],
@@ -31,6 +64,28 @@ const cases: [string, () => React.ReactElement][] = [
   ['LoginForm', () => <LoginForm onSubmit={noop} />],
   ['SignUpForm', () => <SignUpForm onSubmit={noop} />],
   ['SocialLogin', () => <SocialLogin onSelect={noop} />],
+  ['Tag', () => <Tag>react</Tag>],
+  ['Tag removível', () => <Tag active onRemove={noop}>front-end</Tag>],
+  ['Avatar', () => <Avatar />],
+  ['Textarea', () => <Textarea aria-label="Descrição" />],
+  ['CodeBlock', () => <CodeBlock code="const a = 1" />],
+  ['ThumbnailPlaceholder', () => <ThumbnailPlaceholder />],
+  ['SearchBox', () => <SearchBox value="" onChange={noop} />],
+  ['PostStat', () => <PostStat icon="code" label="Curtir" count={12} onClick={noop} />],
+  ['UserBadge', () => <UserBadge username="julio" />],
+  ['NavItem', () => <NavItem icon="feed" label="Feed" to="/" active />],
+  ['PostThumbnail', () => <PostThumbnail src={null} />],
+  ['TagInput', () => <TagInput value={['react']} onChange={noop} />],
+  ['ImageUpload', () => <ImageUpload file={null} onChange={noop} />],
+  ['CommentForm', () => <CommentForm onSubmit={async () => {}} />],
+  ['FeedFilters', () => <FeedFilters query="" onQueryChange={noop} selectedTags={['css']} suggestedTags={['react']} onToggleTag={noop} onClear={noop} />],
+  ['FeedTabs', () => <FeedTabs value="recent" onChange={noop} />],
+  ['PostActions', () => <PostActions post={post} />],
+  ['PostCard (feed)', () => <PostCard post={post} />],
+  ['PostCard (detalhes)', () => <PostCard post={{ ...post, code: null }} variant="detail" />],
+  ['PostGrid', () => <PostGrid posts={[post]} loading={false} error={false} hasMore onLoadMore={noop} />],
+  ['PostForm', () => <PostForm onSubmit={noop} onDiscard={noop} />],
+  ['SideMenu', () => <SideMenu />],
   [
     'AuthLayout',
     () => (
