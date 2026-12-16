@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../../contexts/useAuth'
 import { getApiErrorMessage } from '../../../services/api'
+import { getRedirectTarget } from '../../../utils/redirect'
 import { Icon } from '../../atoms/Icon'
 import { FooterCta } from '../../molecules/FooterCta'
 import { AuthBanner } from '../../organisms/AuthBanner'
@@ -12,13 +13,14 @@ import { AuthLayout } from '../../templates/AuthLayout'
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [error, setError] = useState<string>()
 
   async function handleSubmit(payload: LoginPayload) {
     setError(undefined)
     try {
       await login(payload)
-      navigate('/', { replace: true })
+      navigate(getRedirectTarget(location.state), { replace: true })
     } catch (err) {
       setError(getApiErrorMessage(err))
     }
