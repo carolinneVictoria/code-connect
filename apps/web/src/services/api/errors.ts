@@ -6,10 +6,11 @@ const MESSAGES: Record<number, string> = {
   409: 'Este email já está cadastrado.',
 }
 
-export function getApiErrorMessage(error: unknown): string {
+/** `overrides` troca mensagens por status (ex.: 401 em telas que não são de login). */
+export function getApiErrorMessage(error: unknown, overrides: Record<number, string> = {}): string {
   if (isAxiosError(error)) {
     if (!error.response) return 'Não foi possível conectar ao servidor. Tente novamente.'
-    const message = MESSAGES[error.response.status]
+    const message = overrides[error.response.status] ?? MESSAGES[error.response.status]
     if (message) return message
   }
   return 'Algo deu errado. Tente novamente mais tarde.'

@@ -8,7 +8,7 @@ import { SignUpPage } from './SignUpPage'
 
 vi.mock('../../../services/api/auth')
 
-const me = { id: '1', name: 'Maria Silva', email: 'maria@example.com', createdAt: '2026-01-01T00:00:00.000Z' }
+const me = { id: '1', name: 'Maria Silva', username: 'maria.silva', email: 'maria@example.com', createdAt: '2026-01-01T00:00:00.000Z' }
 
 function renderPage() {
   return renderWithRouter(
