@@ -8,6 +8,13 @@
       "when": 1797279326134,
       "tag": "0000_dry_justice",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797450872591,
+      "tag": "0001_posts_and_usernames",
+      "breakpoints": true
     }
   ]
 }

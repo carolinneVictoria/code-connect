@@ -8,6 +8,9 @@ export class UserResponseDto {
   @ApiProperty({ example: 'Maria Silva' })
   name: string;
 
+  @ApiProperty({ example: 'maria.silva' })
+  username: string;
+
   @ApiProperty({ example: 'maria@example.com', format: 'email' })
   email: string;
 
@@ -15,7 +18,7 @@ export class UserResponseDto {
   createdAt: Date;
 
   static from(user: User): UserResponseDto {
-    const { id, name, email, createdAt } = user;
-    return { id, name, email, createdAt };
+    const { id, name, username, email, createdAt } = user;
+    return { id, name, username, email, createdAt };
   }
 }

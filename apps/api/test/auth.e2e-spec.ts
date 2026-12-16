@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { configureApp } from '../src/app.setup.js';
-import { TEST_DATABASE_URL, truncateUsers } from './db.js';
+import { TEST_DATABASE_URL, truncateAll } from './db.js';
 
 process.env.JWT_SECRET = 'x'.repeat(48); // chave fictícia de teste
 process.env.DATABASE_URL = TEST_DATABASE_URL;
@@ -16,7 +16,7 @@ describe('Auth (e2e)', () => {
   const body = { name: 'Maria Silva', email: 'maria@example.com', password: 'senha-mock-123' };
 
   beforeEach(async () => {
-    await truncateUsers();
+    await truncateAll();
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     configureApp(app);

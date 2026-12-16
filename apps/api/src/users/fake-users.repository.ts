@@ -1,4 +1,5 @@
 import { ConflictException } from '@nestjs/common';
+import { slugifyUsername } from './username.js';
 import type { User } from './entities/user.entity.js';
 import type { UsersRepository } from './users.repository.js';
 
@@ -30,7 +31,9 @@ export class FakeUsersRepository implements Pick<UsersRepository, keyof UsersRep
   async create(data: { name: string; email: string; passwordHash: string }) {
     const email = data.email.toLowerCase();
     if (this.rows.some((x) => x.email === email)) throw new ConflictException('Email already registered');
-    const row: Row = { id: crypto.randomUUID(), name: data.name, email, passwordHash: data.passwordHash, createdAt: new Date() };
+    let attempt = 0;
+    while (this.rows.some((x) => x.username === slugifyUsername(data.name, attempt))) attempt++;
+    const row: Row = { id: crypto.randomUUID(), name: data.name, username: slugifyUsername(data.name, attempt), email, passwordHash: data.passwordHash, createdAt: new Date() };
     this.rows.push(row);
     return this.strip(row);
   }
