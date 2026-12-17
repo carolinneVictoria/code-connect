@@ -1,16 +1,21 @@
+import { cva, type VariantProps } from 'class-variance-authority'
 import type { ReactNode } from 'react'
 
-type TextProps = {
-  variant?: 'body' | 'muted' | 'small'
+const textVariants = cva('', {
+  variants: {
+    variant: {
+      body: 'text-lg text-text',
+      muted: 'text-lg text-muted',
+      small: 'text-sm text-muted',
+    },
+  },
+  defaultVariants: { variant: 'body' },
+})
+
+type TextProps = VariantProps<typeof textVariants> & {
   children: ReactNode
 }
 
-const styles = {
-  body: 'text-lg text-text',
-  muted: 'text-lg text-muted',
-  small: 'text-sm text-muted',
-} as const
-
-export function Text({ variant = 'body', children }: TextProps) {
-  return <p className={styles[variant]}>{children}</p>
+export function Text({ variant, children }: TextProps) {
+  return <p className={textVariants({ variant })}>{children}</p>
 }
