@@ -1,3 +1,4 @@
+import { cva } from 'class-variance-authority'
 import type { ReactNode } from 'react'
 
 type HeadingProps = {
@@ -7,13 +8,18 @@ type HeadingProps = {
   children: ReactNode
 }
 
-const styles = {
-  1: 'text-3xl font-semibold text-text',
-  2: 'text-2xl font-normal text-text',
-} as const
+const headingVariants = cva('text-text', {
+  variants: {
+    look: {
+      title: 'text-3xl font-semibold',
+      subtitle: 'text-2xl font-normal',
+      section: 'text-2xl font-semibold',
+    },
+  },
+})
 
 export function Heading({ level = 1, size = 'lg', children }: HeadingProps) {
   const Tag = level === 1 ? 'h1' : 'h2'
-  const className = size === 'md' ? 'text-2xl font-semibold text-text' : styles[level]
-  return <Tag className={className}>{children}</Tag>
+  const look = size === 'md' ? 'section' : level === 1 ? 'title' : 'subtitle'
+  return <Tag className={headingVariants({ look })}>{children}</Tag>
 }
